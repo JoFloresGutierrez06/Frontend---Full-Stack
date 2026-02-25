@@ -1,3 +1,6 @@
+// npx create-next-app@latest next
+// 
+
 // Aunque el archivo sea .js, no es un archivo de JavaScript. Es un archivo de React.
 // import Image from "next/image";
 
