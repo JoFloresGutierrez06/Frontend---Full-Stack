@@ -1,6 +1,10 @@
 'use client'; // indicar que se hace uso de hooks, solo funciona del lado del cliente
 import { useState } from "react";
 import { API } from '@/app/config';
+import { apiFetch } from "@/lib/api";
+import StatusBox from '@/components/StatusBox'
+import { useRouter } from "next/router";
+import { clearToken } from '@/lib/auth'
 
 export default function NuevoProductoPage() {
     const [nombre, setNombre] = useState(''); // Use state es un hook, solo funciona del lado del cliente
@@ -13,13 +17,26 @@ export default function NuevoProductoPage() {
     const [imagen, setImagen] = useState('');
     const [modelo, setModelo] = useState('');
     // el hook trae un valor y una función para actualizar ese valor, el valor inicial es 0
-    const [msg, setMsg] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+
+    function validar() {
+        if (!nombre.trim()) return 'Nombre requerido';
+        const p = Number(precio);
+        if (!Number.isFinite(p) || p <= 0) return 'Precio inválido'
+    }
 
     const crear = async (evento) => {
         const token = localStorage.getItem('token');
         evento.preventDefault(); // evitar que se recargue la página al enviar el formulario
 
         try {
+
+            await apiFetch('/productos', {
+                method: 'POST',
+                body: JSON.stringify({ nombre: nombre.trim(), precio: Number(precio) })
+            })
             const res = await fetch(`${API}/productos`, {
                 method: 'POST',
                 headers: {
@@ -56,7 +73,15 @@ export default function NuevoProductoPage() {
             setModelo('');
 
         } catch (error) {
-            console.error("Error al crear el producto", error);
+            if (error.status === 403) {
+                setError('No autorizado, necesitas rol de admin')
+                return;
+            }
+            if (error.status === 401) {
+                clearToken();
+                router.replace('/login');
+                return;
+            }
         }
     }
 
@@ -128,9 +153,9 @@ export default function NuevoProductoPage() {
                     onChange={(e) => setModelo(e.target.value)}
                     />
                 </div>
-                <button type="submit" className="cursor-pointer p-2 border-2 border-amber-600 rounded-md hover:bg-amber-600">Crear</button>
+                <button type="submit" className="cursor-pointer p-2 border-2 border-amber-600 rounded-md hover:bg-amber-600">{loading ? 'Creando' : 'Crear'}</button>
             </form>
-            {msg && <p className="text-gray-400 italic">{ msg }</p>}
+            <StatusBox loading={loading} error={error} success={success}/>
         </main>
     )
 }

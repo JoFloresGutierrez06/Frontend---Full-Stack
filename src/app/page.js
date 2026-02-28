@@ -1,5 +1,5 @@
 // npx create-next-app@latest next
-// 
+// Algunas coniguraciones extra de eso
 
 // Aunque el archivo sea .js, no es un archivo de JavaScript. Es un archivo de React.
 // import Image from "next/image";
@@ -14,5 +14,13 @@ export default function HomePage() {
   );
 }   
 
-
-
+// 
+// npm init
+// npm i express
+// npm i --save-dev nodemon
+// npm run dev
+// npm install cors
+// npm i express-rate-limit
+// npm i pg
+// npm install dotenv
+// npm i -D jest
